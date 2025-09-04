@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="mg">
+<head>
+  <meta charset="UTF-8">
+  <title>QR Code Generator</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+    #qrcode { margin-top: 20px; }
+    input, select, button { margin: 10px; padding: 8px; width: 250px; }
+    button { cursor: pointer; background: #4CAF50; color: white; border: none; border-radius: 5px; }
+    button:hover { background: #45a049; }
+    #clearBtn { background: #f44336; }
+    #clearBtn:hover { background: #d32f2f; }
+  </style>
+</head>
+<body>
+  <h2>Famoronana QR Code</h2>
+  <p>Fenoy tsirairay ny mombamomba ny olona tompony, avy eo afaka misintona PNG na PDF</p>
+
+  <input type="text" id="name" placeholder="Anarana feno"><br>
+  <input type="text" id="phone" placeholder="Laharana finday"><br>
+  <input type="email" id="email" placeholder="Email"><br>
+  <input type="text" id="address" placeholder="Adiresy"><br>
+
+  <button onclick="generateQR()">Hamorona QR Code</button>
+  <button id="clearBtn" onclick="clearAll()">Clear & Vaovao</button><br>
+
+  <select id="format">
+    <option value="png">PNG</option>
+    <option value="pdf">PDF</option>
+  </select>
+  <button onclick="downloadQR()" style="display:none;" id="downloadBtn">Télécharger QR</button>
+
+  <div id="qrcode"></div>
+
+  <script>
+    let qr;
+
+    function generateQR() {
+      document.getElementById("qrcode").innerHTML = "";
+
+      const name = document.getElementById("name").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const address = document.getElementById("address").value.trim();
+
+      if (!name || !phone || !email || !address) {
+        alert("Fenoy daholo ny mombamomba rehetra!");
+        return;
+      }
+
+      const info = `Anarana: ${name}\nTel: ${phone}\nEmail: ${email}\nAdiresy: ${address}`;
+
+      qr = new QRCode(document.getElementById("qrcode"), {
+        text: info,
+        width: 200,
+        height: 200
+      });
+
+      document.getElementById("downloadBtn").style.display = "inline-block";
+    }
+
+    function downloadQR() {
+      let img = document.querySelector("#qrcode img");
+      if (!img) {
+        alert("Tsy mbola nisy QR Code novokarina!");
+        return;
+      }
+
+      const format = document.getElementById("format").value;
+
+      if (format === "png") {
+        let link = document.createElement("a");
+        link.href = img.src;
+        link.download = "qr_code.png";
+        link.click();
+      } else if (format === "pdf") {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF();
+        pdf.addImage(img.src, 'PNG', 20, 20, 160, 160); // Position sy habeny
+        pdf.save("qr_code.pdf");
+      }
+    }
+
+    function clearAll() {
+      document.getElementById("name").value = "";
+      document.getElementById("phone").value = "";
+      document.getElementById("email").value = "";
+      document.getElementById("address").value = "";
+      document.getElementById("qrcode").innerHTML = "";
+      document.getElementById("downloadBtn").style.display = "none";
+    }
+  </script>
+</body>
+</html>
